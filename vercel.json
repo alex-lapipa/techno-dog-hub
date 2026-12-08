@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://vnbeedvpclktqdpbqbta.supabase.co/functions/v1/sitemap-xml"
+    },
+    {
+      "source": "/api/og",
+      "destination": "https://vnbeedvpclktqdpbqbta.supabase.co/functions/v1/og-image"
+    },
+    {
+      "source": "/api/privacy-manifest",
+      "destination": "https://vnbeedvpclktqdpbqbta.supabase.co/functions/v1/privacy-manifest"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
