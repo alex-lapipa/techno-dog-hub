@@ -50,7 +50,7 @@ const Documentaries = () => {
   });
 
   // Fetch documentaries
-  const { data: documentaries = [], isLoading } = useQuery({
+  const { data: documentaries = [], isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["documentaries"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -163,7 +163,7 @@ const Documentaries = () => {
           </p>
           <div className="mt-4 flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-crimson">
             <Film className="w-3 h-3" />
-            <span>{documentaries.length} documentaries curated</span>
+            <span>{isError ? "Catalogue unavailable" : isLoading ? "Loading catalogue" : `${documentaries.length} documentaries curated`}</span>
           </div>
         </div>
 
@@ -262,7 +262,7 @@ const Documentaries = () => {
         )}
 
         {/* Grid View - VHS Style */}
-        {!isLoading && viewMode === "grid" && (
+        {!isLoading && !isError && viewMode === "grid" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredDocs.map((doc, index) => (
               <VHSDocumentaryCard
@@ -286,7 +286,7 @@ const Documentaries = () => {
         )}
 
         {/* List View */}
-        {!isLoading && viewMode === "list" && (
+        {!isLoading && !isError && viewMode === "list" && (
           <div className="space-y-4">
             {filteredDocs.map((doc) => (
               <article 
@@ -407,8 +407,24 @@ const Documentaries = () => {
           </div>
         )}
 
+        {isError && (
+          <section className="py-16 text-center" role="status">
+            <p className="font-mono text-sm text-muted-foreground">
+              The documentary catalogue is temporarily unavailable.
+            </p>
+            <button
+              type="button"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+              className="mt-4 font-mono text-xs text-logo-green hover:underline disabled:opacity-50"
+            >
+              {isFetching ? "Retrying…" : "Try again"}
+            </button>
+          </section>
+        )}
+
         {/* No Results */}
-        {!isLoading && filteredDocs.length === 0 && (
+        {!isLoading && !isError && filteredDocs.length === 0 && (
           <div className="py-16 text-center">
             <Film className="w-12 h-12 mx-auto mb-4 text-muted-foreground/30" />
             <p className="font-mono text-sm text-muted-foreground">

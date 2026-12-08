@@ -14,7 +14,7 @@ import {
   type HistoryEntry 
 } from "@/components/api-docs";
 
-const BASE_URL = "https://bshyeweljerupobpmmes.supabase.co/functions/v1/admin-api";
+const BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-api`;
 
 const ApiDocs = () => {
   const [history, setHistory] = useState<HistoryEntry[]>([]);

@@ -73,7 +73,7 @@ interface WebhookData {
   created_at: string;
 }
 
-const BASE_URL = 'https://bshyeweljerupobpmmes.supabase.co/functions/v1';
+const BASE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 const AVAILABLE_EVENTS = [
   { id: 'content.updated', label: 'Content Updated', description: 'When existing content is modified' },
   { id: 'content.created', label: 'Content Created', description: 'When new content is added' },

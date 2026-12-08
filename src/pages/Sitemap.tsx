@@ -168,7 +168,7 @@ const Sitemap = () => {
           <p className="font-mono text-xs text-muted-foreground text-center">
             Direct XML sitemap:{' '}
             <a 
-              href="https://bshyeweljerupobpmmes.supabase.co/functions/v1/sitemap-xml" 
+              href="/sitemap.xml"
               target="_blank" 
               rel="noopener noreferrer"
               className="text-logo-green hover:underline"
