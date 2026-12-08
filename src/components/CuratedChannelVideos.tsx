@@ -1,7 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Play, ExternalLink, Loader2, Youtube, Tv } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { GlitchSVGFilter } from "@/components/store/GlitchImage";
+
+const CHANNEL_URL = "https://www.youtube.com/@lapipaislapipa";
 
 interface CuratedVideo {
   id: string;
@@ -27,43 +30,43 @@ const CuratedChannelVideos = ({
   title = "From Our Archive",
   maxVideos = 4 
 }: CuratedChannelVideosProps) => {
-  const [videos, setVideos] = useState<CuratedVideo[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+  const { data: videos = [], isLoading: loading } = useQuery({
+    queryKey: ["curated-channel-videos", pageType, entitySlug ?? null, maxVideos],
+    queryFn: async (): Promise<CuratedVideo[]> => {
+      const limit = Math.min(6, Math.max(0, Math.trunc(maxVideos)));
+      const query = supabase
+        .from("curated_video_assignments")
+        .select(`
+          is_featured, assignment_reason,
+          video:curated_channel_videos!inner(
+            video_id, title, description, thumbnail_url, playlist_title, published_at
+          )
+        `)
+        .eq("page_type", pageType)
+        .eq("is_active", true)
+        .order("is_featured", { ascending: false })
+        .order("display_order", { ascending: true })
+        .limit(limit);
 
-  useEffect(() => {
-    const fetchVideos = async () => {
-      setLoading(true);
-      try {
-        const { data, error } = await supabase.functions.invoke('youtube-channel-curator', {
-          body: { 
-            action: 'get-page-videos',
-            pageType,
-            entitySlug: entitySlug || null,
-          }
-        });
+      const { data, error } = await (entitySlug
+        ? query.eq("entity_slug", entitySlug)
+        : query.is("entity_slug", null));
+      if (error) throw error;
 
-        if (error) {
-          console.error('Error fetching curated videos:', error);
-          setVideos([]);
-        } else if (data?.videos) {
-          setVideos(data.videos.slice(0, maxVideos));
-        }
-      } catch (err) {
-        console.error('Error:', err);
-        setVideos([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchVideos();
-  }, [pageType, entitySlug, maxVideos]);
-
-  // Don't render if no videos
-  if (!loading && videos.length === 0) {
-    return null;
-  }
+      return data.flatMap(({ video, is_featured, assignment_reason }) => video ? [{
+        id: video.video_id,
+        title: video.title,
+        description: video.description ?? "",
+        thumbnail: video.thumbnail_url ?? `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`,
+        playlist: video.playlist_title ?? "",
+        publishedAt: video.published_at ?? "",
+        isFeatured: is_featured ?? false,
+        reason: assignment_reason ?? "",
+      }] : []);
+    },
+  });
+  const activeVideo = videos.find((video) => video.id === selectedVideo);
 
   if (loading) {
     return (
@@ -82,6 +85,20 @@ const CuratedChannelVideos = ({
     );
   }
 
+  if (videos.length === 0) {
+    return (
+      <a
+        href={CHANNEL_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-crimson"
+      >
+        <Youtube className="w-4 h-4" />
+        Browse the LA PIPA Channel on YouTube
+      </a>
+    );
+  }
+
   return (
     <section className="mb-8 sm:mb-12 border-t border-border pt-6 sm:pt-8">
       <GlitchSVGFilter />
@@ -93,7 +110,7 @@ const CuratedChannelVideos = ({
           {title}
         </h2>
         <a
-          href="https://www.youtube.com/@lapipaislapipa"
+          href={CHANNEL_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="font-mono text-[10px] sm:text-xs text-muted-foreground hover:text-crimson transition-colors flex items-center gap-1"
@@ -112,7 +129,7 @@ const CuratedChannelVideos = ({
       </div>
 
       {/* Embedded Player */}
-      {selectedVideo && (
+      {activeVideo && (
         <div className="mb-4 sm:mb-6">
           <div className="relative aspect-video w-full border border-border bg-black overflow-hidden">
             {/* VHS overlay on player */}
@@ -131,7 +148,7 @@ const CuratedChannelVideos = ({
               <span className="font-mono text-[10px] text-crimson uppercase tracking-wider">Playing</span>
             </div>
             <iframe
-              src={`https://www.youtube.com/embed/${selectedVideo}?autoplay=1&rel=0`}
+              src={`https://www.youtube.com/embed/${activeVideo.id}?autoplay=1&rel=0`}
               title="YouTube video player"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
