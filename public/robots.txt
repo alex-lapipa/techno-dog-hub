@@ -90,8 +90,8 @@ Disallow: /*?*key=
 # - /cookies - Human-readable cookie policy
 
 # Sitemap locations - Google Search Console compatible
-# Primary sitemap (edge function generates dynamic XML with all content)
-Sitemap: https://bshyeweljerupobpmmes.supabase.co/functions/v1/sitemap-xml
+
+Sitemap: https://techno.dog/sitemap.xml
 
 # Host directive for search engines
 Host: https://techno.dog
